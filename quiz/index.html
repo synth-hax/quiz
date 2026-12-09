@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Totally Normal Quiz 💜🌸</title>
+  <style>
+    :root {
+      --bg-dark: #140b24;
+      --bg-card: rgba(34, 18, 60, 0.88);
+      --bg-card-soft: rgba(48, 26, 82, 0.75);
+      --lilac: #c084fc;
+      --lilac-bright: #e879f9;
+      --lilac-soft: #d8b4fe;
+      --pink: #f472b6;
+      --pink-bright: #ff85c0;
+      --pink-soft: #fbcfe8;
+      --text-main: #fdf4ff;
+      --text-muted: #d8b4fe;
+      --border-glow: rgba(244, 114, 182, 0.35);
+      --shadow-glow: 0 18px 45px rgba(192, 132, 252, 0.22);
+      --error-bg: rgba(244, 63, 94, 0.14);
+      --error-border: rgba(251, 113, 133, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(192, 132, 252, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(244, 114, 182, 0.22), transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.18), transparent 48%),
+        var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(216, 180, 254, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(244, 114, 182, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow-glow);
+      backdrop-filter: blur(14px);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    h1, h2, h3 {
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+      background: linear-gradient(90deg, var(--lilac-soft), var(--pink-bright));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--lilac-soft);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--lilac), var(--pink));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(216, 180, 254, 0.28);
+      background: var(--bg-card-soft);
+      color: var(--text-main);
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      text-align: left;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--pink);
+      background: rgba(244, 114, 182, 0.16);
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.18);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn.option-correct {
+      border-color: var(--pink-bright);
+      background: rgba(244, 114, 182, 0.24);
+      box-shadow: 0 8px 24px rgba(244, 114, 182, 0.22);
+    }
+
+    .btn.option-wrong {
+      border-color: var(--error-border);
+      background: var(--error-bg);
+      color: #fecdd3;
+      animation: wrongShake 0.35s ease;
+    }
+
+    .btn-primary {
+      text-align: center;
+      background: linear-gradient(135deg, var(--lilac), var(--pink));
+      color: #160926;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--lilac-bright), var(--pink-bright));
+      box-shadow: 0 12px 32px rgba(244, 114, 182, 0.45);
+    }
+
+    .btn-secondary {
+      text-align: center;
+      background: rgba(192, 132, 252, 0.14);
+      border-color: rgba(192, 132, 252, 0.45);
+      color: var(--lilac-soft);
+    }
+
+    .reaction-box {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(244, 114, 182, 0.12);
+      border: 1px dashed rgba(244, 114, 182, 0.55);
+      display: none;
+      animation: fadeSlideIn 0.28s ease;
+    }
+
+    .reaction-box.active {
+      display: block;
+    }
+
+    .reaction-box.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      animation: wrongShake 0.35s ease;
+    }
+
+    .reaction-text {
+      font-size: 1.06rem;
+      color: var(--text-main);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .reaction-box.wrong .reaction-text {
+      margin-bottom: 0;
+      color: #fecdd3;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .nav-row.hidden {
+      display: none;
+    }
+
+    /* Spam Modal Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 20, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .spam-modal {
+      width: 100%;
+      max-width: 440px;
+      background: #23103d;
+      border: 2px solid var(--pink);
+      border-radius: 22px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(244, 114, 182, 0.4);
+      animation: shakePop 0.28s ease;
+    }
+
+    @keyframes shakePop {
+      0% { transform: scale(0.88) rotate(-2deg); }
+      50% { transform: scale(1.03) rotate(1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .spam-title {
+      font-size: 1.55rem;
+      color: var(--pink-bright);
+      margin-bottom: 10px;
+    }
+
+    .spam-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    /* Greeting Transition Screen */
+    .greeting-screen {
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    /* Celebration Screen */
+    .celebration-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .flip-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    @media (min-width: 640px) {
+      .flip-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .flip-card {
+      perspective: 1000px;
+      height: 225px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border: 1px solid rgba(244, 114, 182, 0.4);
+    }
+
+    .flip-front {
+      background: linear-gradient(160deg, rgba(192, 132, 252, 0.22), rgba(244, 114, 182, 0.16));
+    }
+
+    .flip-back {
+      background: linear-gradient(160deg, rgba(244, 114, 182, 0.25), rgba(139, 92, 246, 0.25));
+      transform: rotateY(180deg);
+    }
+
+    .flip-front-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .flip-front-sub {
+      font-size: 0.92rem;
+      color: var(--lilac-soft);
+      font-weight: 600;
+    }
+
+    .flip-hint {
+      margin-top: 12px;
+      font-size: 0.74rem;
+      color: rgba(253, 244, 255, 0.65);
+    }
+
+    .flip-back-text {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      font-weight: 600;
+      line-height: 1.48;
+    }
+
+    .love-letter {
+      background: rgba(20, 9, 38, 0.78);
+      border: 1px solid rgba(216, 180, 254, 0.3);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .love-letter-title {
+      font-size: 1.1rem;
+      color: var(--pink-bright);
+      margin-bottom: 12px;
+    }
+
+    .love-letter p {
+      color: var(--text-main);
+      font-size: 0.98rem;
+      margin-bottom: 14px;
+    }
+
+    .love-letter p:last-child {
+      margin-bottom: 0;
+    }
+
+    .heart-lilac {
+      color: var(--lilac);
+      font-size: 1.15rem;
+      text-shadow: 0 0 10px rgba(192, 132, 252, 0.55);
+    }
+
+    .heart-pink {
+      color: var(--pink-bright);
+      font-size: 1.15rem;
+      text-shadow: 0 0 10px rgba(244, 114, 182, 0.55);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Start Screen -->
+    <section id="startScreen" class="card">
+      <h1>Totally Normal Quiz About Me 💜🌸</h1>
+      <p>
+        Hi cutie! Before we do anything else, let's run a completely ordinary 9-question check to see how well you actually know me.
+      </p>
+      <p style="font-size: 0.9rem; color: var(--lilac-soft);">
+        Tap the right answer to see my reaction, then hit <strong>Next Question</strong>.
+      </p>
+      <div style="margin-top: 20px;">
+        <button id="startBtn" class="btn btn-primary" style="width: 100%;">Start Quiz ✨</button>
+      </div>
+    </section>
+
+    <!-- Quiz Screen -->
+    <section id="quizScreen" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="questionCounter">Question 1 of 9</span>
+          <span id="progressPercent">11%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <h2 id="questionText"></h2>
+      <div id="optionsGrid" class="options-grid"></div>
+
+      <div id="reactionBox" class="reaction-box">
+        <div id="reactionText" class="reaction-text"></div>
+        <div id="navRow" class="nav-row">
+          <button id="nextBtn" class="btn btn-primary">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plain Greeting Screen -->
+    <section id="greetingScreen" class="card hidden">
+      <div class="greeting-screen">
+        <h1>Happy 9th Monthsary, Langga! 💜🌸</h1>
+        <p style="font-size: 1.05rem; color: var(--text-main);">
+          Plot twist: this was never just a random quiz.
+        </p>
+        <div style="margin-top: 22px;">
+          <button id="openCelebrationBtn" class="btn btn-primary">Continue 💜🌸</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Celebration Screen -->
+    <section id="celebrationScreen" class="card hidden">
+      <div class="celebration-header">
+        <h1>Happy 9th Monthsary, Langga! 💜🌸</h1>
+        <p>Tap each card to flip it and see the hidden note underneath.</p>
+      </div>
+
+      <div class="flip-grid">
+        <!-- Flip Card 1 -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="flip-front-title">Lilac 💜 & Pink 🌸</div>
+              <div class="flip-front-sub">Our Signature Colors</div>
+              <div class="flip-hint">Tap to flip ↻</div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-back-text">
+                My favorite view in every lobby, every screen, and every single day. Bisan diin ta magkadto, kita gihapon ang best duo, just like nerds.
+              </div>
+              <div class="flip-hint">Tap to flip back ↻</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flip Card 2 -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="flip-front-title">Black & White</div>
+              <div class="flip-front-sub">Jeremy Zucker & Chelsea Cutler</div>
+              <div class="flip-hint">Tap to flip ↻</div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-back-text">
+                kay ginbutangan mo sng color kaugalingon ko mwehehehe 💜🌸
+              </div>
+              <div class="flip-hint">Tap to flip back ↻</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flip Card 3 -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="flip-front-title">Stage 10 & Beyond</div>
+              <div class="flip-front-sub">Our Next Level</div>
+              <div class="flip-hint">Tap to flip ↻</div>
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-back-text">
+                to more call hours, movies, months, more away, more patis, more of everything about us langga
+              </div>
+              <div class="flip-hint">Tap to flip back ↻</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <article class="love-letter">
+        <div class="love-letter-title">💌 Note para simo langga</div>
+        <p>
+          Langga, 9months na taaaaaaaaaaa wow akalain mo yun natiis mo ko HAHAHA
+        </p>
+        <p>
+          Salamat sa palaging pakikinig mahal, sana di ka magsawa mainis sakin, hanggang sa matuto ako manuyo wuhahahahah para di ka na tampo pirme sakon. Sana nagustuhan mo 'tong simpleng surprise, bawi na lang ako kapag magkasama na tayo. Sabi natin dati di tayo magbibilang pero bakit ka nagtampo last month wahahahahah labyu joke lang. Wag na tayo magbreak plith, okay lang away pero usap tayo palagi haaaaa kay lab ta ka pirme. I love you langga. Happy 9th saton <span class="heart-lilac">♥</span><span class="heart-pink">♥</span><span class="heart-lilac">♥</span><span class="heart-pink">♥</span>
+        </p>
+      </article>
+
+      <div style="margin-top: 22px; text-align: center;">
+        <button id="replayBtn" class="btn btn-secondary">Replay Quiz From Start ↻</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Spam Prompt Modal ("Are you sure?" + "Reli?") -->
+  <div id="spamOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="spamTitle">
+    <div class="spam-modal">
+      <h3 id="spamTitle" class="spam-title">Are you sure?</h3>
+      <p id="spamSubtitle">Press Yes to continue...</p>
+      <div class="spam-actions">
+        <button id="spamYesBtn" class="btn btn-primary">Yes 💜</button>
+        <button id="spamReliBtn" class="btn btn-secondary">Reli? 🌸</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "What kind of music vibe helps me relax the most?",
+        options: ["Jazzy & lo-fi beats", "Heavy metal screaming", "Alarm clock remixes", "Pure static noise"],
+        correctAnswers: ["Jazzy & lo-fi beats"],
+        reaction: "Smooth lang dapat, tulad ng kung papaano mo ko napaibig mwehehehe"
+      },
+      {
+        question: "If we pick matching aesthetic colors for our duo, what are they?",
+        options: ["Neon green & gray", "Lilac & pink", "Plain white & beige", "Brown & mud"],
+        correctAnswers: ["Lilac & pink"],
+        reaction: "Kasi kulay Nerdssssss cutie"
+      },
+      {
+        question: "What kind of anime or stories are my favorite?",
+        options: ["Random & weird", "Only textbook manuals", "Watching paint dry", "10-hour tax laws"],
+        correctAnswers: ["Random & weird"],
+        reaction: "Alam mo na yaaaaaan"
+      },
+      {
+        question: "What kind of games do I love playing the most?",
+        options: ["Fast-paced FPS", "Waiting in loading screens", "Rock paper scissors alone", "Spreadsheet simulator"],
+        correctAnswers: ["Fast-paced FPS"],
+        reaction: "Pew pew pew pew ako ay tinamaan sa iyuuuuuu"
+      },
+      {
+        question: "When am I usually most awake and in my element?",
+        options: ["Late at night", "5:00 AM sharp every day", "Never awake", "Only on leap years"],
+        correctAnswers: ["Late at night"],
+        reaction: "Vhaaaaaaaaaaat? Yes ve are vampiresss"
+      },
+      {
+        question: "What is my favorite low-key way to spend an evening?",
+        options: ["Hanging out on call with you", "Doing taxes", "Alphabetizing socks", "Staring at a wall"],
+        correctAnswers: ["Hanging out on call with you"],
+        reaction: "Happy ako pag naririnig ko boses mo baby"
+      },
+      {
+        question: "What’s my go-to drink when I’m locked in at my desk?",
+        options: ["A hot cup of coffee", "Cold vinegar", "Hot soy sauce", "Dry tea leaves"],
+        correctAnswers: ["A hot cup of coffee"],
+        reaction: "Pero mas gusto ko yung timpla mo pleaseeeee"
+      },
+      {
+        question: "What do I love doing for fun in my free time?",
+        options: ["Building games & coding", "Mowing lawns in winter", "Counting ceiling tiles", "Returning library books early"],
+        correctAnswers: ["Building games & coding"],
+        reaction: "Yes, you know me babyyyyy"
+      },
+      {
+        question: "Out of everything in the world, who is my absolute favorite person?",
+        options: ["You", "Still you", "Obviously you", "Always you"],
+        correctAnswers: ["You", "Still you", "Obviously you", "Always you"],
+        reaction: "Plot twist: this was never just a random quiz..."
+      }
+    ];
+
+    const wrongMessages = [
+      "Hala mali! Try again cutie 🥺",
+      "Engk! Kilala mo ba talaga ako? Isa paaa 😂",
+      "Nope! Piliin mo yung tama langga 💜",
+      "Aray ko, hindi 'yan! Try ulit 🌸",
+      "Mali yan uy, bawi ka dali! 😆"
+    ];
+
+    const spamPrompts = [
+      { title: "Are you sure?", subtitle: "Sure na ba talaga?" },
+      { title: "Reli?", subtitle: "Wala nang bawian ha?" },
+      { title: "Are you sure na sure?", subtitle: "One more check..." },
+      { title: "Reli reli?", subtitle: "Baka magbago pa isip mo?" },
+      { title: "Are you sureee?", subtitle: "Almost there, cutie!" },
+      { title: "Reli?!", subtitle: "Okay fine, here we go!" }
+    ];
+
+    let shuffledSessionData = [];
+    let currentIndex = 0;
+    let spamIndex = 0;
+    let isAnsweredCorrectly = false;
+
+    function shuffleArray(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuizSession() {
+      shuffledSessionData = quizData.map((item, idx) => {
+        if (idx === quizData.length - 1) {
+          return { ...item, options: [...item.options] };
+        }
+        let shuffledOptions = shuffleArray(item.options);
+        if (item.correctAnswers.includes(shuffledOptions[0]) && shuffledOptions.length > 1) {
+          const nonCorrectIdx = shuffledOptions.findIndex((opt) => !item.correctAnswers.includes(opt));
+          if (nonCorrectIdx > 0) {
+            [shuffledOptions[0], shuffledOptions[nonCorrectIdx]] = [shuffledOptions[nonCorrectIdx], shuffledOptions[0]];
+          }
+        }
+        return { ...item, options: shuffledOptions };
+      });
+    }
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const greetingScreen = document.getElementById("greetingScreen");
+    const celebrationScreen = document.getElementById("celebrationScreen");
+
+    const startBtn = document.getElementById("startBtn");
+    const questionCounter = document.getElementById("questionCounter");
+    const progressPercent = document.getElementById("progressPercent");
+    const progressFill = document.getElementById("progressFill");
+    const questionText = document.getElementById("questionText");
+    const optionsGrid = document.getElementById("optionsGrid");
+    const reactionBox = document.getElementById("reactionBox");
+    const reactionText = document.getElementById("reactionText");
+    const navRow = document.getElementById("navRow");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const spamOverlay = document.getElementById("spamOverlay");
+    const spamTitle = document.getElementById("spamTitle");
+    const spamSubtitle = document.getElementById("spamSubtitle");
+    const spamYesBtn = document.getElementById("spamYesBtn");
+    const spamReliBtn = document.getElementById("spamReliBtn");
+
+    const openCelebrationBtn = document.getElementById("openCelebrationBtn");
+    const replayBtn = document.getElementById("replayBtn");
+
+    function renderQuestion(index) {
+      const item = shuffledSessionData[index];
+      const pct = Math.round(((index + 1) / shuffledSessionData.length) * 100);
+      isAnsweredCorrectly = false;
+
+      questionCounter.textContent = `Question ${index + 1} of ${shuffledSessionData.length}`;
+      progressPercent.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+      questionText.textContent = item.question;
+
+      reactionBox.classList.remove("active", "wrong");
+      navRow.classList.add("hidden");
+      optionsGrid.innerHTML = "";
+
+      item.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = opt;
+
+        btn.addEventListener("click", () => {
+          if (isAnsweredCorrectly) return;
+
+          const isCorrect = item.correctAnswers.includes(opt);
+
+          if (isCorrect) {
+            isAnsweredCorrectly = true;
+
+            Array.from(optionsGrid.children).forEach((child) => {
+              child.classList.remove("option-wrong");
+              child.disabled = true;
+            });
+
+            btn.classList.add("option-correct");
+            reactionBox.classList.remove("wrong");
+            reactionText.textContent = item.reaction;
+            reactionBox.classList.add("active");
+            navRow.classList.remove("hidden");
+            nextBtn.textContent = index === shuffledSessionData.length - 1 ? "Submit Final Answer ✨" : "Next Question →";
+          } else {
+            btn.classList.remove("option-wrong");
+            void btn.offsetWidth;
+            btn.classList.add("option-wrong");
+
+            const randomWrongMsg = wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
+            reactionBox.classList.add("wrong", "active");
+            reactionText.textContent = randomWrongMsg;
+            navRow.classList.add("hidden");
+          }
+        });
+
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function updateSpamModal() {
+      const prompt = spamPrompts[spamIndex];
+      spamTitle.textContent = prompt.title;
+      spamSubtitle.textContent = prompt.subtitle;
+    }
+
+    function advanceSpam() {
+      spamIndex += 1;
+      if (spamIndex < spamPrompts.length) {
+        updateSpamModal();
+      } else {
+        spamOverlay.classList.remove("active");
+        quizScreen.classList.add("hidden");
+        greetingScreen.classList.remove("hidden");
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      prepareQuizSession();
+      currentIndex = 0;
+      startScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion(currentIndex);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!isAnsweredCorrectly) return;
+
+      if (currentIndex < shuffledSessionData.length - 1) {
+        currentIndex += 1;
+        renderQuestion(currentIndex);
+      } else {
+        spamIndex = 0;
+        updateSpamModal();
+        spamOverlay.classList.add("active");
+      }
+    });
+
+    spamYesBtn.addEventListener("click", advanceSpam);
+    spamReliBtn.addEventListener("click", advanceSpam);
+
+    openCelebrationBtn.addEventListener("click", () => {
+      greetingScreen.classList.add("hidden");
+      celebrationScreen.classList.remove("hidden");
+    });
+
+    replayBtn.addEventListener("click", () => {
+      document.querySelectorAll(".flip-card").forEach((card) => card.classList.remove("flipped"));
+      celebrationScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
